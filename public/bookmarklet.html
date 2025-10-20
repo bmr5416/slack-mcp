@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slack Token Extractor - Bookmarklet</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4a148c 0%, #6a1b9a 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .step {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .step h2 {
+            color: #4a148c;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .step p {
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .bookmarklet-container {
+            background: #fff3cd;
+            border: 2px dashed #ffc107;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .bookmarklet {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.1em;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .bookmarklet:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .code {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        ul {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+
+        .status {
+            text-align: center;
+            padding: 20px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-online {
+            background: #4caf50;
+            box-shadow: 0 0 10px #4caf50;
+        }
+
+        .status-offline {
+            background: #f44336;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 Slack Token Extractor</h1>
+            <p>Automated token extraction for Slack MCP</p>
+        </div>
+
+        <div class="content">
+            <div class="status" id="status">
+                <span class="status-indicator status-offline" id="indicator"></span>
+                <span id="status-text">Checking server status...</span>
+            </div>
+
+            <div class="step" style="border-left-color: #28a745; background: #d4edda;">
+                <h2>🚀 One-Click Extraction (Recommended)</h2>
+                <p><strong>Drag this button to your bookmarks bar, then click it anytime:</strong></p>
+                <div class="bookmarklet-container" style="background: #d4edda; border-color: #28a745;">
+                    <a href="javascript:(function(){fetch('http://localhost:3456/api/extract',{method:'POST'}).then(r=>r.json()).then(d=>alert(d.message)).catch(e=>alert('Error: Make sure server is running (npm run server)'))})();" class="bookmarklet" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">🤖 Extract Slack Tokens</a>
+                </div>
+                <p style="margin-top: 15px;"><strong>What this does:</strong></p>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li>Opens Slack in a new tab (using your existing Chrome session)</li>
+                    <li>Already logged in - no authentication needed!</li>
+                    <li>Extracts both tokens (including HttpOnly cookies via CDP)</li>
+                    <li>Saves to .env file</li>
+                    <li>Tab stays open so tokens remain valid</li>
+                </ul>
+            </div>
+
+            <div class="step">
+                <h2>Step 1: Start Chrome with Debugging</h2>
+                <p>First time only - open a terminal and run:</p>
+                <div class="code">npm run chrome</div>
+                <p>This starts Chrome with remote debugging enabled. Keep it running.</p>
+            </div>
+
+            <div class="step">
+                <h2>Step 2: Start the Token Server</h2>
+                <p>In another terminal, run:</p>
+                <div class="code">npm run server</div>
+                <p>Keep this running too.</p>
+            </div>
+
+            <div class="step">
+                <h2>Method 2: Manual Extraction via Bookmarklet</h2>
+                <div class="bookmarklet-container">
+                    <p style="margin-bottom: 15px; color: #856404;"><strong>Drag this button to your bookmarks bar:</strong></p>
+                    <a href="javascript:(function(){const e=prompt('Allow pasting');if('allow pasting'===e||null===e){try{const e=JSON.parse(localStorage.localConfig_v2),t=document.location.pathname.match(/^\/client\/([A-Z0-9]+)/);if(!t)return void alert('❌ Please run this on a Slack workspace page');const a=t[1],o=e.teams[a];if(!o)return void alert('❌ Could not find team configuration');const n=o.token;if(!n||!n.startsWith('xoxc-'))return void alert('❌ Invalid xoxc token format');const c=document.cookie.split(';').find((e=>e.trim().startsWith('d='))),r=c?c.split('=')[1].trim():null;if(!r)return void alert('❌ Could not find d cookie');const l={xoxc:n,xoxd:r,workspace:a};fetch('http://localhost:3456/api/tokens',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(l)}).then((e=>e.json())).then((e=>{e.success?alert(`✅ Tokens saved successfully!\n\nFile: ${e.filename}\n\nCheck the /output directory.`):alert('❌ Failed to save tokens: '+e.message)})).catch((e=>{alert('❌ Error: '+e.message+'\n\nMake sure the token server is running:\nnpm run server')}))}catch(e){alert('❌ Error extracting tokens: '+e.message)}}else alert('Type exactly: allow pasting');})();" class="bookmarklet">📥 Extract Slack Tokens</a>
+                </div>
+                <div class="warning">
+                    <strong>⚠️ Important:</strong> This bookmarklet only works when you're logged into Slack in your browser.
+                </div>
+            </div>
+
+            <div class="step">
+                <h2>Step 3: Use the Bookmarklet</h2>
+                <ul>
+                    <li>Navigate to your Slack workspace in Chrome (e.g., https://your-workspace.slack.com)</li>
+                    <li>Make sure you're logged in</li>
+                    <li>Click the bookmarklet you added in Step 2</li>
+                    <li>When prompted, type: <code>allow pasting</code></li>
+                    <li>The tokens will be automatically extracted and saved</li>
+                </ul>
+            </div>
+
+            <div class="step">
+                <h2>Step 4: Find Your Tokens</h2>
+                <p>Your tokens will be saved in the <code>/output</code> directory with a timestamp:</p>
+                <div class="code">output/slack-tokens-2025-01-20T12-30-45-123Z.md</div>
+                <p>Each file contains both tokens in a ready-to-use format.</p>
+            </div>
+
+            <div class="success">
+                <h3>✅ Alternative: Manual Extraction</h3>
+                <p>If the bookmarklet doesn't work, you can extract tokens manually:</p>
+                <ol style="margin-top: 10px;">
+                    <li>Open Slack in your browser</li>
+                    <li>Open Developer Console (F12)</li>
+                    <li>Go to Console tab, type "allow pasting" and press ENTER</li>
+                    <li>Paste this code to get xoxc token:
+                        <div class="code" style="margin-top: 10px;">
+JSON.parse(localStorage.localConfig_v2).teams[document.location.pathname.match(/^\/client\/([A-Z0-9]+)/)[1]].token
+                        </div>
+                    </li>
+                    <li>Go to Application tab → Cookies</li>
+                    <li>Find cookie named "d" and copy its value (that's xoxd)</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check server status
+        async function checkServerStatus() {
+            try {
+                const response = await fetch('http://localhost:3456/health');
+                const data = await response.json();
+
+                if (data.status === 'running') {
+                    document.getElementById('indicator').className = 'status-indicator status-online';
+                    document.getElementById('status-text').textContent = '✅ Server is running and ready';
+                    document.getElementById('status').style.background = '#d4edda';
+                } else {
+                    throw new Error('Server not ready');
+                }
+            } catch (error) {
+                document.getElementById('indicator').className = 'status-indicator status-offline';
+                document.getElementById('status-text').textContent = '❌ Server is offline - Run: npm run server';
+                document.getElementById('status').style.background = '#f8d7da';
+            }
+        }
+
+        // Check status on load and every 5 seconds
+        checkServerStatus();
+        setInterval(checkServerStatus, 5000);
+    </script>
+</body>
+</html>
