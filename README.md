@@ -39,16 +39,13 @@ open public/bookmarklet.html
 
 ```
 slack-mcp/
-├── config/
-│   ├── credentials.json           # Workspace URL (gitignored)
-│   └── credentials.example.json   # Template
 ├── public/
 │   └── bookmarklet.html           # Bookmarklet setup page
 ├── scripts/
 │   ├── extract-tokens.js          # Main extraction script
 │   ├── start-chrome.sh            # Chrome launcher with debugging
 │   └── token-server.js            # HTTP server for bookmarklet
-├── .env                           # Tokens stored here (gitignored)
+├── .env                           # Configuration & tokens (gitignored)
 ├── .env.example                   # Template
 ├── .gitignore                     # Protects sensitive files
 ├── package.json                   # Dependencies
@@ -60,13 +57,12 @@ slack-mcp/
 
 ### Git-Ignored Files
 
-- `.env` - Your extracted tokens
-- `config/credentials.json` - Workspace configuration
+- `.env` - Your workspace URL and extracted tokens
 - `Chrome-Debug/` - Chrome profile data
 
 ### Best Practices
 
-1. Never commit `.env` or `credentials.json`
+1. Never commit `.env` file
 2. Tokens are valid while Chrome is running
 3. Close Chrome to invalidate tokens
 4. Rotate tokens regularly
@@ -111,20 +107,17 @@ The tokens in the `slack` MCP server configuration are updated automatically!
 
 ### Workspace Setup
 
-Edit `config/credentials.json`:
+1. Copy `.env.example` to `.env`:
+   ```bash
+   cp .env.example .env
+   ```
 
-```json
-{
-  "slack": {
-    "workspaceUrl": "https://your-workspace.slack.com",
-    "email": "your-email@example.com",
-    "password": "not-required",
-    "chromeProfile": "Default"
-  }
-}
-```
+2. Edit `.env` and set your workspace URL:
+   ```bash
+   SLACK_WORKSPACE_URL=https://your-workspace.slack.com
+   ```
 
-**Note**: Email/password fields exist but are not used. Google SSO login is handled automatically in the browser.
+**Note**: This is the only configuration required. Tokens are extracted and saved automatically.
 
 ## 🐛 Troubleshooting
 

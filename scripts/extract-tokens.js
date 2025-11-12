@@ -1,30 +1,16 @@
 import puppeteer from 'puppeteer';
-import { writeFile, mkdir, readFile } from 'fs/promises';
+import { writeFile, readFile } from 'fs/promises';
 import { existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { homedir } from 'os';
+import dotenv from 'dotenv';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-const CONFIG_PATH = join(__dirname, '..', 'config', 'credentials.json');
-const OUTPUT_DIR = join(__dirname, '..', 'output');
-
-/**
- * Load Slack credentials from config file
- */
-async function loadCredentials() {
-  try {
-    const data = await readFile(CONFIG_PATH, 'utf-8');
-    const config = JSON.parse(data);
-    return config.slack;
-  } catch (error) {
-    console.error('❌ Could not load credentials from config/credentials.json');
-    console.error('   Please copy credentials.example.json and fill in your details.');
-    throw error;
-  }
-}
+// Load environment variables
+dotenv.config({ path: join(__dirname, '..', '.env') });
 
 /**
  * Extract Slack tokens using Chrome DevTools Protocol
@@ -33,12 +19,10 @@ async function extractTokens() {
   console.log('🚀 Starting Slack Token Extractor...\n');
 
   let browser;
-  let credentials;
 
   try {
-    // Load credentials
-    console.log('📋 Loading credentials...');
-    credentials = await loadCredentials();
+    // Get workspace URL from environment or use default
+    const workspaceUrl = process.env.SLACK_WORKSPACE_URL || 'https://slack.com/signin';
 
     console.log('🌐 Connecting to existing Chrome browser...');
 
@@ -53,8 +37,8 @@ async function extractTokens() {
     const page = await browser.newPage();
 
     // Navigate to Slack workspace
-    console.log(`🔗 Opening ${credentials.workspaceUrl} in new tab...`);
-    await page.goto(credentials.workspaceUrl, { waitUntil: 'networkidle2' });
+    console.log(`🔗 Opening ${workspaceUrl} in new tab...`);
+    await page.goto(workspaceUrl, { waitUntil: 'networkidle2' });
 
     // Wait for page to load
     console.log('⏳ Waiting for page to load...');
@@ -261,7 +245,12 @@ async function saveTokens(xoxc, xoxd, workspace) {
   envVars['SLACK_TOKENS_UPDATED'] = new Date().toISOString();
 
   // Build new .env content
-  const newEnvContent = `# Slack MCP Tokens
+  const workspaceUrl = envVars['SLACK_WORKSPACE_URL'] || 'https://your-workspace.slack.com';
+  const newEnvContent = `# Slack MCP Token Extractor Configuration
+# Your Slack workspace URL
+SLACK_WORKSPACE_URL=${workspaceUrl}
+
+# Slack MCP Tokens
 # Generated: ${new Date().toLocaleString()}
 # Workspace: ${workspace}
 

@@ -12,20 +12,17 @@ npm install
 
 ### Step 2: Configure Workspace
 
-Edit `config/credentials.json`:
+1. Copy the example environment file:
+   ```bash
+   cp .env.example .env
+   ```
 
-```json
-{
-  "slack": {
-    "workspaceUrl": "https://your-workspace.slack.com",
-    "email": "your-email@example.com",
-    "password": "not-required",
-    "chromeProfile": "Default"
-  }
-}
-```
+2. Edit `.env` and set your workspace URL:
+   ```bash
+   SLACK_WORKSPACE_URL=https://your-workspace.slack.com
+   ```
 
-**Note**: Only `workspaceUrl` is required. Email/password are not used.
+**Note**: This is the only configuration needed. Tokens are extracted automatically.
 
 ### Step 3: Set Up Bookmarklet
 

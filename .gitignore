@@ -3,7 +3,6 @@ node_modules/
 
 # Credentials & Secrets
 .env
-config/credentials.json
 
 # Chrome Debug Profile
 Chrome-Debug/
